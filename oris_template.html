@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORIS – Junior Data Analyst Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d0f1a;--surface:#151827;--card:#1c1f32;--card2:#232640;--border:#2a2d45;--accent:#6c63ff;--blue:#38bdf8;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--purple:#a78bfa;--text:#e2e8f0;--muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:15px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:1rem}
+.brand-title{font-size:1rem;font-weight:700}.brand-sub{font-size:.7rem;color:var(--muted)}
+.badge{background:rgba(108,99,255,.15);color:var(--accent);border:1px solid rgba(108,99,255,.3);padding:4px 11px;border-radius:99px;font-size:.7rem;font-weight:600}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:2px;overflow-x:auto;position:sticky;top:65px;z-index:99}
+.nb{padding:12px 20px;font-size:.83rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);border-bottom:3px solid transparent;transition:.2s;white-space:nowrap}
+.nb:hover{color:var(--text);background:rgba(255,255,255,.04)}.nb.on{color:var(--accent);border-bottom-color:var(--accent)}
+.nb .dot{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:.6rem;font-weight:700;color:#fff;margin-left:5px;vertical-align:middle}
+.page{display:none;padding:26px 28px;max-width:1240px;margin:0 auto}
+.page.on{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.sh{margin-bottom:20px}.sh h2{font-size:1.3rem;font-weight:700;margin-bottom:4px}
+.sh p{font-size:.83rem;color:var(--muted);line-height:1.6}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--border);border-radius:5px;padding:4px 11px;font-size:.76rem;font-family:monospace;color:var(--blue);margin-top:7px;margin-right:5px}
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:16px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--kc,var(--accent))}
+.kl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kv{font-size:1.5rem;font-weight:800;line-height:1}.ks{font-size:.7rem;color:var(--muted);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px}
+.ct{font-size:.86rem;font-weight:700;margin-bottom:2px}.cs{font-size:.71rem;color:var(--muted);margin-bottom:12px}
+.mb{margin-bottom:14px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}
+.span2{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{background:var(--card2);color:var(--muted);font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:8px 12px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(108,99,255,.05)}
+tr.ttl td{background:rgba(108,99,255,.1);font-weight:700}
+.hb-wrap{padding-top:18px;display:flex;flex-direction:column;gap:7px}
+.hb-row{display:flex;align-items:center;gap:8px}
+.hb-lbl{width:200px;font-size:.71rem;color:var(--muted);text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-track{flex:1;background:var(--card2);border-radius:4px;height:21px;position:relative;overflow:visible}
+.hb-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:.7rem;font-weight:700;color:#fff}
+.hb-avg{position:absolute;top:-13px;bottom:-3px;width:2px;background:var(--yellow)}
+.hb-avg-lbl{position:absolute;top:-13px;font-size:.6rem;color:var(--yellow);transform:translateX(-50%);white-space:nowrap}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.vp{background:var(--card);border:2px solid var(--border);border-radius:11px;padding:18px}
+.vp.win{border-color:var(--green)}
+.vp h3{font-size:.9rem;font-weight:700;margin-bottom:13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.wb{background:var(--green);color:#fff;font-size:.6rem;font-weight:700;padding:2px 8px;border-radius:99px}
+.pl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.8rem}
+.pl:last-of-type{border-bottom:none}.pn{color:var(--muted)}.pv{text-align:right}
+.pv .c{font-weight:600}.pv .e{color:var(--yellow);font-size:.7rem;margin-top:1px}
+.tot{background:rgba(108,99,255,.09);border-radius:7px;padding:9px 11px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.vp.win .tot{background:rgba(34,197,94,.09)}.vp.win .tot .c{color:var(--green)}
+.drow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.ws-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px;margin-bottom:14px}
+.wst{background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:12px 14px}
+.wst h4{font-size:.75rem;font-weight:700;margin-bottom:4px}
+.wsn{font-size:1.3rem;font-weight:800;color:var(--accent)}.wss{font-size:.66rem;color:var(--muted)}
+@media(max-width:680px){.cmp,.drow,.g2{grid-template-columns:1fr}.hb-lbl{width:100px}.page{padding:12px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">O</div>
+    <div><div class="brand-title">ORIS Dashboard — Ilyes Diny</div><div class="brand-sub">Junior Data Analyst · Technical Exercise 2026</div></div>
+  </div>
+  <span class="badge" id="top-badge">Loading...</span>
+</div>
+
+<nav class="nav">
+  <button class="nb on" onclick="go('q1',this)">Question 1 <span class="dot" style="background:var(--blue)">1</span></button>
+  <button class="nb"    onclick="go('q2',this)">Question 2 <span class="dot" style="background:var(--purple)">2</span></button>
+  <button class="nb"    onclick="go('q3',this)">Question 3 <span class="dot" style="background:var(--green)">3</span></button>
+  <button class="nb"    onclick="go('bonus',this)">Bonus <span class="dot" style="background:var(--yellow);color:#111">★</span></button>
+</nav>
+
+<div id="page-q1" class="page on">
+  <div class="sh">
+    <h2>Gulf Union Engineering — A4 Transportation Phase</h2>
+    <p>Total estimated cost and CO₂ emitted by the A4 (transportation) lifecycle stage across all projects in the Gulf Union Engineering workspace.</p>
+    <span class="pill">cost_A4 = qty (T) × distance (km) × cost_per_km</span>
+    <span class="pill">co2_A4 = qty (T) × distance (km) × co2_per_km</span>
+  </div>
+  <div class="krow" id="q1-kpis"></div>
+  <div class="card mb">
+    <div class="ct">Breakdown by project</div>
+    <div class="cs">A4 phase only — material unit cost (A1-A3) not included</div>
+    <table><thead><tr><th>Project</th><th>Qty (T)</th><th>Distance (km)</th><th>Transport</th><th>A4 Cost (€)</th><th>A4 CO₂ (kgCO₂eq)</th></tr></thead><tbody id="q1-tbody"></tbody></table>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Cost share by project</div><div class="cs">Donut — proportion of total A4 transport cost</div><canvas id="q1-cd"></canvas></div>
+    <div class="card"><div class="ct">CO₂ share by project</div><div class="cs">Donut — proportion of total A4 CO₂</div><canvas id="q1-ed"></canvas></div>
+    <div class="card span2"><div class="ct">Cost vs CO₂ by project</div><div class="cs">Grouped bar — left: Cost (€) · right: CO₂ (kgCO₂eq)</div><canvas id="q1-gb"></canvas></div>
+  </div>
+</div>
+
+<div id="page-q2" class="page">
+  <div class="sh">
+    <h2>Average Number of Materials per Project</h2>
+    <p>Each row in <code>project_materials</code> is one material line for one project. Projects are ranked below with the mean shown as a reference line.</p>
+  </div>
+  <div class="krow" id="q2-kpis"></div>
+  <div class="card mb">
+    <div class="ct">Materials per project — Horizontal bar chart</div>
+    <div class="cs">Yellow line = average. Purple bars = at or above average.</div>
+    <div class="hb-wrap" id="hbars"></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Distribution by material count</div><div class="cs">How many projects have 1, 2, 3, 4 or 5 materials</div><canvas id="q2-dist"></canvas></div>
+    <div class="card"><div class="ct">Material count by project type</div><div class="cs">Scatter — each dot is a project, coloured by type</div><canvas id="q2-sc"></canvas></div>
+  </div>
+</div>
+
+<div id="page-q3" class="page">
+  <div class="sh">
+    <h2>Nairobi Expressway — v1 vs v2 Comparison</h2>
+    <p>East Africa Transport Link workspace · Full lifecycle cost &amp; CO₂ across all 3 phases (A1-A3, A4, A5) for both project versions.</p>
+  </div>
+  <div class="drow" id="q3-kpis"></div>
+  <div class="cmp" id="q3-panels"></div>
+  <div class="g2">
+    <div class="card"><div class="ct">Cost by phase — v1 vs v2</div><div class="cs">Grouped bar · blue = v1, green = v2</div><canvas id="q3-cb"></canvas></div>
+    <div class="card"><div class="ct">CO₂ by phase — v1 vs v2</div><div class="cs">Grouped bar · same structure, CO₂ metric</div><canvas id="q3-eb"></canvas></div>
+    <div class="card"><div class="ct">v1 — Cost split</div><div class="cs">Donut by phase</div><canvas id="q3-d1"></canvas></div>
+    <div class="card"><div class="ct">v2 — Cost split</div><div class="cs">Donut by phase</div><canvas id="q3-d2"></canvas></div>
+    <div class="card span2"><div class="ct">Radar — All metrics normalised to v1 = 100%</div><div class="cs">Inner = better · v1 (blue) is cheaper and less emissive overall</div><canvas id="q3-rad" style="max-height:300px"></canvas></div>
+  </div>
+</div>
+
+<div id="page-bonus" class="page">
+  <div class="sh">
+    <h2>Bonus — Global Project Overview</h2>
+    <p>A broader view of the full dataset: workspaces, project types, material costs, CO₂ intensity, and transport modes.</p>
+  </div>
+  <div class="krow" id="b-kpis"></div>
+  <div class="card mb">
+    <div class="ct">Workspaces overview</div>
+    <div class="cs" style="margin-bottom:11px">Number of projects per workspace</div>
+    <div class="ws-g" id="b-ws-tiles"></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct">Project type distribution</div><div class="cs">Donut</div><canvas id="b-type"></canvas></div>
+    <div class="card"><div class="ct">Projects per workspace</div><div class="cs">Horizontal bar</div><canvas id="b-ws"></canvas></div>
+    <div class="card"><div class="ct">Material unit cost (€/T)</div><div class="cs">Bar — sorted ascending</div><canvas id="b-mc"></canvas></div>
+    <div class="card"><div class="ct">Material CO₂ intensity (kgCO₂eq/T)</div><div class="cs">Log scale due to Admixture spike</div><canvas id="b-me"></canvas></div>
+    <div class="card span2"><div class="ct">Transport modes — Cost vs CO₂ tradeoff</div><div class="cs">Bubble chart · x: cost/km · y: CO₂/km</div><canvas id="b-tr" style="max-height:250px"></canvas></div>
+  </div>
+</div>
+
+<script>
+const D = __DATA__;
+
+Chart.defaults.color='#94a3b8';
+Chart.defaults.borderColor='rgba(255,255,255,0.07)';
+Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
+Chart.defaults.plugins.legend.labels.boxWidth=11;
+Chart.defaults.plugins.legend.labels.padding=9;
+
+const COL=['#6c63ff','#38bdf8','#22c55e','#f59e0b','#ef4444','#a78bfa','#fb923c','#34d399','#f472b6'];
+const G='rgba(255,255,255,0.07)';
+const cx=id=>document.getElementById(id).getContext('2d');
+const fn=(n,dec=2)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const fi=n=>fn(n,0);
+
+const done={};
+function go(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(!done[id]){build(id);done[id]=true;}
+}
+function build(p){
+  if(p==='q1')    bQ1();
+  if(p==='q2')    bQ2();
+  if(p==='q3')    bQ3();
+  if(p==='bonus') bBonus();
+}
+
+/* ── Q1 ─────────────────────────────── */
+function bQ1(){
+  const d=D.q1;
+  document.getElementById('top-badge').textContent=
+    '1 User · '+D.bonus.nb_workspaces+' Workspaces · '+D.bonus.nb_projects+' Projects';
+  document.getElementById('q1-kpis').innerHTML=
+    kpi('Total A4 Cost','€'+fi(d.total_cost),d.by_project.length+' projects','--blue')+
+    kpi('Total A4 CO₂',fi(d.total_co2)+' kg','kgCO₂eq emitted','--yellow')+
+    kpi('Transport Mode','Heavy Truck','0.25 €/km · 0.11 kgCO₂eq/km','--purple')+
+    kpi('Total Quantity',fi(d.total_qty)+' T','materials transported','--green');
+
+  const tb=document.getElementById('q1-tbody');
+  let tc=0,te=0,tq=0;
+  d.rows.forEach(r=>{
+    tc+=r.cost;te+=r.co2;tq+=r.qty;
+    tb.innerHTML+=`<tr><td>${r.project}</td><td>${fi(r.qty)}</td><td>${r.distance}</td><td>${r.transport}</td><td>${fn(r.cost)}</td><td>${fn(r.co2)}</td></tr>`;
+  });
+  tb.innerHTML+=`<tr class="ttl"><td>TOTAL</td><td>${fi(tq)}</td><td>—</td><td>—</td><td>${fn(tc)}</td><td>${fn(te)}</td></tr>`;
+
+  // Use aggregated-by-project data for charts, detail rows only for the table
+  const bp=d.by_project;
+  const lbl=bp.map(r=>r.project);
+  const costs=bp.map(r=>r.cost);
+  const co2s=bp.map(r=>r.co2);
+
+  new Chart(cx('q1-cd'),{type:'doughnut',data:{labels:lbl,datasets:[{data:costs,backgroundColor:COL,borderWidth:0,hoverOffset:8}]},options:{cutout:'65%',plugins:{legend:{position:'bottom'}}}});
+  new Chart(cx('q1-ed'),{type:'doughnut',data:{labels:lbl,datasets:[{data:co2s,backgroundColor:[COL[3],COL[4],COL[5]],borderWidth:0,hoverOffset:8}]},options:{cutout:'65%',plugins:{legend:{position:'bottom'}}}});
+  new Chart(cx('q1-gb'),{type:'bar',data:{labels:lbl,datasets:[
+    {label:'A4 Cost (€)',data:costs,backgroundColor:'#38bdf8',borderRadius:5,borderWidth:0,yAxisID:'y'},
+    {label:'A4 CO₂ (kgCO₂eq)',data:co2s,backgroundColor:'#f59e0b',borderRadius:5,borderWidth:0,yAxisID:'y2'}
+  ]},options:{plugins:{legend:{position:'top'}},scales:{
+    y:{position:'left',grid:{color:G},ticks:{callback:v=>'€'+fi(v)}},
+    y2:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>fi(v)+' kg'}},
+    x:{grid:{color:G}}
+  }}});
+}
+
+/* ── Q2 ─────────────────────────────── */
+function bQ2(){
+  const d=D.q2;
+  document.getElementById('q2-kpis').innerHTML=
+    kpi('Average',d.avg,'materials / project','--purple')+
+    kpi('Maximum',d.max,d.data[0].label,'--blue')+
+    kpi('Projects ≥ avg',d.above+' / '+d.data.length,'at or above average','--green')+
+    kpi('Total lines',d.total,'across all projects','--yellow');
+
+  const MAX=d.max, AVG=d.avg;
+  const ap=(AVG/MAX*100).toFixed(1);
+  const c=document.getElementById('hbars');
+  d.data.forEach((item,i)=>{
+    const p=(item.count/MAX*100).toFixed(1);
+    const col=item.count>=AVG?'#6c63ff':'#2e3152';
+    const avgMk=i===0
+      ?`<div class="hb-avg" style="left:${ap}%"><div class="hb-avg-lbl">avg ${AVG}</div></div>`
+      :`<div class="hb-avg" style="left:${ap}%"></div>`;
+    c.innerHTML+=`<div class="hb-row"><div class="hb-lbl" title="${item.label}">${item.label}</div><div class="hb-track"><div class="hb-fill" style="width:${p}%;background:${col}">${item.count}</div>${avgMk}</div></div>`;
+  });
+
+  const dist={};
+  d.data.forEach(x=>{dist[x.count]=(dist[x.count]||0)+1;});
+  new Chart(cx('q2-dist'),{type:'bar',data:{
+    labels:Object.keys(dist).map(k=>k+' material'+(k>1?'s':'')),
+    datasets:[{label:'# projects',data:Object.values(dist),backgroundColor:COL,borderRadius:5,borderWidth:0}]
+  },options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:G}},y:{grid:{color:G},ticks:{stepSize:1}}}}});
+
+  const tCol={Highway:'#6c63ff',Bridge:'#38bdf8',Tunnel:'#22c55e',Road:'#f59e0b',Overpass:'#ef4444'};
+  const types=[...new Set(d.data.map(x=>x.type))];
+  new Chart(cx('q2-sc'),{type:'scatter',data:{datasets:types.map(t=>{
+    const items=d.data.filter(x=>x.type===t);
+    return{label:t,data:items.map(x=>({x:d.data.indexOf(x)+1,y:x.count})),
+           backgroundColor:tCol[t]||COL[types.indexOf(t)],pointRadius:7,pointHoverRadius:10};
+  })},options:{plugins:{legend:{position:'bottom'}},scales:{
+    x:{title:{display:true,text:'Project index'},grid:{color:G}},
+    y:{title:{display:true,text:'# Materials'},grid:{color:G},ticks:{stepSize:1}}
+  }}});
+}
+
+/* ── Q3 ─────────────────────────────── */
+function bQ3(){
+  const d=D.q3, v1=d.v1, v2=d.v2;
+  const loser=d.winner==='v1'?'v2':'v1';
+  document.getElementById('q3-kpis').innerHTML=
+    kpi('Cost saving','€'+fi(d.diff_cost),d.winner.toUpperCase()+' is '+d.pct_cost+'% cheaper than '+loser.toUpperCase(),'--green')+
+    kpi('CO₂ saving',fi(d.diff_co2)+' kg',d.winner.toUpperCase()+' emits '+d.pct_co2+'% less CO₂','--green')+
+    kpi('Recommended',d.winner.toUpperCase(),'Better on cost AND CO₂','--green');
+
+  const panel=(ver,data,win)=>`
+    <div class="vp${win?' win':''}">
+      <h3>${ver==='v1'?'🔵':'🟢'} Nairobi Expressway
+        <span style="background:rgba(${ver==='v1'?'56,189,248':'34,197,94'},.2);color:var(--${ver==='v1'?'blue':'green'});padding:2px 8px;border-radius:99px;font-size:.68rem">${ver}</span>
+        ${win?'<span class="wb">✓ Recommended</span>':''}
+      </h3>
+      <div class="pl"><span class="pn">A1-A3 · Materials</span><div class="pv"><div class="c">€${fn(data.a1a3_cost)}</div><div class="e">${fn(data.a1a3_co2)} kgCO₂eq</div></div></div>
+      <div class="pl"><span class="pn">A4 · Transportation</span><div class="pv"><div class="c">€${fn(data.a4_cost)}</div><div class="e">${fn(data.a4_co2)} kgCO₂eq</div></div></div>
+      <div class="pl"><span class="pn">A5 · Operations</span><div class="pv"><div class="c">€${fn(data.a5_cost)}</div><div class="e">${fn(data.a5_co2)} kgCO₂eq</div></div></div>
+      <div class="tot"><span style="font-weight:700">TOTAL</span><div class="pv"><div class="c">€${fn(data.total_cost)}</div><div class="e">${fn(data.total_co2)} kgCO₂eq</div></div></div>
+    </div>`;
+  document.getElementById('q3-panels').innerHTML=panel('v1',v1,d.winner==='v1')+panel('v2',v2,d.winner==='v2');
+
+  const ph=['A1-A3 Materials','A4 Transport','A5 Operations'];
+  const v1c=[v1.a1a3_cost,v1.a4_cost,v1.a5_cost];
+  const v2c=[v2.a1a3_cost,v2.a4_cost,v2.a5_cost];
+  const v1e=[v1.a1a3_co2,v1.a4_co2,v1.a5_co2];
+  const v2e=[v2.a1a3_co2,v2.a4_co2,v2.a5_co2];
+  const bOpt=yl=>({plugins:{legend:{position:'bottom'}},scales:{x:{grid:{color:G}},y:{grid:{color:G},title:{display:true,text:yl},ticks:{callback:v=>fi(v)}}}});
+  new Chart(cx('q3-cb'),{type:'bar',data:{labels:ph,datasets:[{label:'v1',data:v1c,backgroundColor:'#38bdf8',borderRadius:5,borderWidth:0},{label:'v2',data:v2c,backgroundColor:'#22c55e',borderRadius:5,borderWidth:0}]},options:bOpt('EUR (€)')});
+  new Chart(cx('q3-eb'),{type:'bar',data:{labels:ph,datasets:[{label:'v1',data:v1e,backgroundColor:'#6c63ff',borderRadius:5,borderWidth:0},{label:'v2',data:v2e,backgroundColor:'#f59e0b',borderRadius:5,borderWidth:0}]},options:bOpt('kgCO₂eq')});
+  const dOpt=t=>({cutout:'60%',plugins:{title:{display:true,text:t,font:{weight:'700'}},legend:{position:'bottom'}}});
+  new Chart(cx('q3-d1'),{type:'doughnut',data:{labels:ph,datasets:[{data:v1c,backgroundColor:COL,borderWidth:0,hoverOffset:6}]},options:dOpt('v1 — Cost split')});
+  new Chart(cx('q3-d2'),{type:'doughnut',data:{labels:ph,datasets:[{data:v2c,backgroundColor:[COL[2],COL[3],COL[4]],borderWidth:0,hoverOffset:6}]},options:dOpt('v2 — Cost split')});
+
+  const rLbl=['Cost A1-A3','Cost A4','Cost Total','CO₂ A1-A3','CO₂ A4','CO₂ Total'];
+  const v2n=[
+    +(v2.a1a3_cost/v1.a1a3_cost*100).toFixed(1),
+    +(v2.a4_cost/v1.a4_cost*100).toFixed(1),
+    +(v2.total_cost/v1.total_cost*100).toFixed(1),
+    +(v2.a1a3_co2/v1.a1a3_co2*100).toFixed(1),
+    +(v2.a4_co2/v1.a4_co2*100).toFixed(1),
+    +(v2.total_co2/v1.total_co2*100).toFixed(1),
+  ];
+  new Chart(cx('q3-rad'),{type:'radar',data:{labels:rLbl,datasets:[
+    {label:'v1 (baseline 100%)',data:[100,100,100,100,100,100],borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,.12)',pointBackgroundColor:'#38bdf8'},
+    {label:'v2 (relative to v1)',data:v2n,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.12)',pointBackgroundColor:'#22c55e'}
+  ]},options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}},scales:{r:{suggestedMin:0,suggestedMax:Math.ceil(Math.max(...v2n)/50)*50+50,grid:{color:G},ticks:{color:'#64748b',backdropColor:'transparent',callback:v=>v+'%'},pointLabels:{color:'#94a3b8',font:{size:10}}}}}});
+}
+
+/* ── BONUS ───────────────────────────── */
+function bBonus(){
+  const d=D.bonus;
+  document.getElementById('top-badge').textContent='1 User · '+d.nb_workspaces+' Workspaces · '+d.nb_projects+' Projects';
+  document.getElementById('b-kpis').innerHTML=
+    kpi('Workspaces',d.nb_workspaces,'','--accent')+
+    kpi('Total Projects',d.nb_projects,'incl. 2 standalone','--blue')+
+    kpi('Material Types',d.nb_materials,'','--green')+
+    kpi('Transport Types',d.nb_transports,'','--yellow')+
+    kpi('Operation Types',d.nb_operations,'','--purple');
+
+  const tc=document.getElementById('b-ws-tiles');
+  d.proj_per_ws.forEach(w=>{tc.innerHTML+=`<div class="wst"><h4>${w.label}</h4><div class="wsn">${w.count}</div><div class="wss">projects</div></div>`;});
+  tc.innerHTML+=`<div class="wst" style="border-color:var(--muted)"><h4>Standalone</h4><div class="wsn" style="color:var(--muted)">2</div><div class="wss">projects</div></div>`;
+
+  new Chart(cx('b-type'),{type:'doughnut',data:{labels:Object.keys(d.type_counts),datasets:[{data:Object.values(d.type_counts),backgroundColor:COL,borderWidth:0,hoverOffset:6}]},options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}});
+  new Chart(cx('b-ws'),{type:'bar',data:{labels:d.proj_per_ws.map(w=>w.label),datasets:[{label:'Projects',data:d.proj_per_ws.map(w=>w.count),backgroundColor:COL,borderRadius:5,borderWidth:0}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:G},ticks:{stepSize:1}},y:{grid:{color:G}}}}});
+
+  const mn=d.mat_data.map(m=>m.label.split(' ').slice(0,2).join(' '));
+  const mc=d.mat_data.map(m=>m.unit_cost);
+  const me=d.mat_data.map(m=>m.unit_co2);
+  new Chart(cx('b-mc'),{type:'bar',data:{labels:mn,datasets:[{label:'€/T',data:mc,backgroundColor:COL,borderRadius:5,borderWidth:0}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:40},grid:{color:G}},y:{grid:{color:G}}}}});
+  new Chart(cx('b-me'),{type:'bar',data:{labels:mn,datasets:[{label:'kgCO₂eq/T',data:me,backgroundColor:COL.slice(2),borderRadius:5,borderWidth:0}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxRotation:40},grid:{color:G}},y:{type:'logarithmic',grid:{color:G},ticks:{callback:v=>[1,10,100,1000].includes(v)?v:''}}}}});
+  new Chart(cx('b-tr'),{type:'bubble',data:{datasets:[
+    {label:'Heavy Truck',data:[{x:.250,y:.110,r:18}],backgroundColor:'rgba(108,99,255,.75)'},
+    {label:'Medium Truck',data:[{x:.200,y:.090,r:14}],backgroundColor:'rgba(56,189,248,.75)'},
+    {label:'Light Truck',data:[{x:.180,y:.070,r:10}],backgroundColor:'rgba(34,197,94,.75)'},
+    {label:'Ship (sea)',data:[{x:.006,y:.008,r:22}],backgroundColor:'rgba(245,158,11,.75)'},
+    {label:'Ship (inland)',data:[{x:.005,y:.007,r:18}],backgroundColor:'rgba(239,68,68,.75)'},
+    {label:'Train',data:[{x:.030,y:.020,r:15}],backgroundColor:'rgba(167,139,250,.75)'},
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{title:{display:true,text:'Cost per km (€/km)'},grid:{color:G}},y:{title:{display:true,text:'CO₂ per km (kgCO₂eq/km)'},grid:{color:G}}}}});
+}
+
+/* ── helpers ─────────────────────────── */
+function kpi(label,val,sub,color){
+  return `<div class="kpi" style="--kc:var(${color})"><div class="kl">${label}</div><div class="kv">${val}</div><div class="ks">${sub}</div></div>`;
+}
+
+window.addEventListener('DOMContentLoaded',()=>{bQ1();done['q1']=true;});
+</script>
+</body>
+</html>
