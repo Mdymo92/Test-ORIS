@@ -27,34 +27,22 @@ PATH = "ORIS_Technical_Exercise_-_Junior_Data_Analyst__2026_.xlsx"
 
 
 def json_converter(obj):
-    """
-    Convert pandas / numpy scalar types into native Python types
-    so json.dumps can serialize them.
-    """
-    # pandas / numpy integers
     if hasattr(obj, "item"):
         try:
             return obj.item()
         except Exception:
             pass
-
-    # NaN / NA fallback
     try:
         if pd.isna(obj):
             return None
     except Exception:
         pass
-
-    # Last-resort float cleanup
     if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
         return None
-
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # LOAD DATA
-# ─────────────────────────────────────────────────────────────────────────────
 workspaces        = pd.read_excel(PATH, sheet_name="workspaces")
 projects          = pd.read_excel(PATH, sheet_name="projects")
 project_materials = pd.read_excel(PATH, sheet_name="project_materials")
@@ -62,30 +50,19 @@ material_types    = pd.read_excel(PATH, sheet_name="material_types")
 transport_types   = pd.read_excel(PATH, sheet_name="transport_types")
 operations        = pd.read_excel(PATH, sheet_name="operations")
 
-# ─────────────────────────────────────────────────────────────────────────────
-# FIX: Excel UUID precision loss
-# Excel truncates large hex values, causing the last character(s) of some
-# id_project values in project_materials to be wrong.
-# For any row whose id_project is not in the projects table, find the real
-# project by matching the longest common prefix.
-# ─────────────────────────────────────────────────────────────────────────────
 valid_project_ids = set(projects["id"].tolist())
 
 def _fix_project_id(pid):
     if pid in valid_project_ids:
         return pid
-    # Try shortening from the right until we find a unique prefix match
     for trim in range(1, 5):
         prefix = pid[:-trim]
         matches = [v for v in valid_project_ids if v.startswith(prefix)]
         if len(matches) == 1:
             return matches[0]
-    return pid  # unchanged if no unique match found
+    return pid
 
 project_materials["id_project"] = project_materials["id_project"].apply(_fix_project_id)
-orphan_count = (~project_materials["id_project"].isin(valid_project_ids)).sum()
-if orphan_count:
-    print(f"[WARNING] {orphan_count} rows in project_materials still have unresolved id_project after UUID fix.")
 
 
 # =============================================================================
